@@ -1,13 +1,16 @@
 """Spawn the server over stdio with the MCP Python client, list its tools and call two of them.
 
-Runs fully offline: the server is started with MARKET_DATA_PROVIDER=synthetic, so all prices
-are SYNTHETIC (seeded random walk), not real market data.
+By default it runs fully offline: the server is started with MARKET_DATA_PROVIDER=synthetic,
+so all prices are SYNTHETIC (seeded random walk), not real market data. Pass
+``--provider yfinance`` to use real Yahoo Finance data instead (needs network + the extra).
 
     python examples/client_demo.py
+    python examples/client_demo.py --provider yfinance
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import os
 import sys
@@ -21,13 +24,13 @@ def fmt(value: float | None, pct: bool = False) -> str:
     return f"{value * 100:.2f}%" if pct else f"{value:.2f}"
 
 
-async def main() -> None:
+async def main(provider: str) -> None:
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "market_data_mcp.server"],
         env={
             **os.environ,
-            "MARKET_DATA_PROVIDER": "synthetic",
+            "MARKET_DATA_PROVIDER": provider,
             "MARKET_DATA_MCP_LOG_LEVEL": "WARNING",
         },
     )
@@ -69,8 +72,12 @@ async def main() -> None:
             ("max_drawdown", True),
         ]:
             print(f"  {key:<14}{fmt(m[key], pct):>12}{fmt(b[key], pct):>12}")
-        print(f"  note: {bt['note']}")
+        print(f"  provider={bt['provider']} synthetic={bt['synthetic']} {bt['note']}".rstrip())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="MCP stdio client demo")
+    parser.add_argument(
+        "--provider", default="synthetic", choices=["synthetic", "yfinance", "alpaca"]
+    )
+    asyncio.run(main(parser.parse_args().provider))
