@@ -128,8 +128,11 @@ def build_server(deps: Deps | None = None) -> MCPServer:
         ] = None,
         lookback: Annotated[int, Field(description="Recent bars to include", ge=1, le=60)] = 5,
     ) -> Indicators:
-        """Technical indicators (SMA, EMA, Wilder RSI, MACD, Bollinger Bands, Wilder ATR) on
-        daily closes, with the latest value of every output and the last few bars."""
+        """Technical indicators on daily bars: SMA, EMA, RSI, MACD, Bollinger Bands and ATR.
+
+        RSI and ATR use Wilder smoothing. Returns the latest value of every output and the
+        last few bars.
+        """
         return _guard(
             lambda: tools.compute_indicators(
                 get_deps(), symbol, list(indicators) if indicators else None, params, end, lookback
