@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "market-data-mcp"
+version = "1.0.0"
+description = "MCP server that gives LLM agents market data, technical indicators, backtesting and guarded Alpaca paper trading."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nirbhay Bhirangi" }]
+keywords = ["mcp", "model-context-protocol", "llm", "agents", "market-data", "backtesting"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "mcp>=2.3,<3",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pydantic>=2.7",
+    "trading-backtester @ git+https://github.com/nirbhaybhirangi/trading-backtester.git@v1.0.0",
+]
+
+[project.optional-dependencies]
+yfinance = ["yfinance>=0.2.50"]
+alpaca = ["alpaca-py>=0.30"]
+agent = ["anthropic[mcp]>=2.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "pre-commit>=3.7",
+    # Guardrail tests build a real AlpacaPaperBroker around a fake client.
+    "alpaca-py>=0.30",
+]
+
+[project.scripts]
+market-data-mcp = "market_data_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/nirbhaybhirangi/market-data-mcp"
+Issues = "https://github.com/nirbhaybhirangi/market-data-mcp/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["slow: spawns the server as a subprocess over stdio"]
